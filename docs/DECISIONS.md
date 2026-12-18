@@ -413,3 +413,14 @@
 - Decision — Use local Git object reads with lazy fetching and replacement objects disabled. Check private filenames, common credential formats and the blank template. Refer to index positions in diagnostics to keep private filenames out of logs. Add separate recursive Docker exclusions.
 - Consequences — The check has no network or application dependency. It requires a Git version supporting the selected flags. The check is manual and heuristic. Files over 2 MiB and non-regular, conflicted or binary entries need review. The limit applies only to the checker.
 - Files — `.gitignore`, `.dockerignore`, `scripts/check_privacy.py`, `scripts/test_check_privacy.py`, `docs/PRIVACY.md`.
+
+### ADR-044 follow-up — 2026-12-18
+
+The first generic rule missed common configuration literals. The local
+checker now recognizes more key spellings and JSON and YAML assignments.
+It limits the amount of text examined after each key, including on long
+single-line JSON documents. It neither evaluates configuration nor loads
+plugins. A previously reviewed synthetic setting in the public verification
+workflow is identified by its exact path and trimmed assignment digest.
+This keeps the exception narrow. A changed value must be reviewed again.
+Common credential formats are still checked everywhere within the size bound.

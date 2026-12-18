@@ -8,6 +8,11 @@
 
 ## Repository privacy — 2026-12-18
 
+- Follow-up PRIV-002 reproduced 14 missed cases on invented input. After the changes, `.venv/bin/pytest -q scripts/test_check_privacy.py` passed all 44 cases. Ruff check, Ruff format check and mypy passed on the two scripts. The broader assignment check distinguishes structured configuration literals from common references. It reports an altered synthetic workflow setting even when the new value starts with the same word.
+- Rechecked Git ignore behavior with 133 private sample paths and nine public paths. The Docker file contains 46 corresponding recursive patterns by static comparison. No Docker runtime check was performed. The staged index check covered 161 entries with no outstanding matches, subject to the limitations in [the privacy notes](PRIVACY.md).
+
+### Original privacy checkpoint
+
 - Verified 54 unique roadmap tasks. The table contains 50 DONE, three BLOCKED and one IN_PROGRESS. No roadmap status changed.
 - In an isolated Git repository with case-sensitive matching and user excludes disabled, `git check-ignore` excluded 109 private test paths and retained nine public paths. No existing tracked path matched the new Git ignore rules. Static comparison found the 38 shared recursive patterns in the Docker ignore file. Docker behavior was not runtime-tested.
 - The root environment example contained 14 empty assignments. A separate local check of the 1,087 unique file objects reachable from `d87cc88` found no matches for eight selected credential patterns. It inspected file content without printing matches. This limited check cannot rule out every kind of secret.

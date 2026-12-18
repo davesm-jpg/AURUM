@@ -3,6 +3,7 @@
 import re
 import subprocess
 import sys
+from hashlib import sha256
 from pathlib import PurePosixPath
 from typing import IO
 
@@ -13,11 +14,19 @@ PRIVATE_NAMES = {
     ".netrc",
     ".npmrc",
     ".pypirc",
+    "credentials.json",
+    "secrets.json",
+    "secrets.yaml",
+    "secrets.yml",
+    "secrets.toml",
     "id_rsa",
+    "id_dsa",
     "id_ecdsa",
     "id_ed25519",
 }
 PRIVATE_SUFFIXES = (
+    ".env",
+    ".ppk",
     ".pem",
     ".key",
     ".p8",
@@ -52,11 +61,94 @@ PATTERNS = {
     "API key": rb"(?<![A-Za-z0-9])sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,}",
 }
 CHECKS = {label: re.compile(pattern, re.MULTILINE) for label, pattern in PATTERNS.items()}
-ASSIGNMENT = re.compile(
-    rb"^[ \t]*(?:export[ \t]+)?(?:[A-Z0-9_]+_)?(?:PASSWORD|TOKEN|API_KEY|PRIVATE_KEY|WEBHOOK)"
-    rb"[ \t]*=[ \t]*[\"']?[^\s\"'$#][^\r\n]{7,}",
-    re.MULTILINE,
+CONFIG_SUFFIXES = {
+    ".env",
+    ".ini",
+    ".cfg",
+    ".conf",
+    ".properties",
+    ".sh",
+    ".zsh",
+    ".bash",
+    ".toml",
+    ".json",
+    ".jsonc",
+    ".yaml",
+    ".yml",
+}
+SENSITIVE_KEY = (
+    rb"(?:[a-z0-9_.-]+[_.-])?(?:password|token|api[_-]?key|private[_-]?key|webhook|"
+    rb"client[_-]?secret|access[_-]?token|refresh[_-]?token|secret[_-]?key)"
 )
+ASSIGNMENT = re.compile(
+    rb"^[ \t]*(?:export[ \t]+|-[ \t]+)?[\"']?" + SENSITIVE_KEY + rb"[\"']?[ \t]*[:=][ \t]*",
+    re.IGNORECASE | re.MULTILINE,
+)
+JSON_ASSIGNMENT = re.compile(rb'"' + SENSITIVE_KEY + rb'"[ \t\r\n]*:[ \t\r\n]*', re.IGNORECASE)
+FLOW_ASSIGNMENT = re.compile(
+    rb"""(?<!\$)[{,][ \t]*["']?""" + SENSITIVE_KEY + rb"""["']?[ \t]*:[ \t]*""", re.IGNORECASE
+)
+REFERENCE = re.compile(
+    rb"\$(?:[a-zA-Z_][a-zA-Z0-9_]*|\{[a-zA-Z_][a-zA-Z0-9_]*(?::-|:\?[^{}]*)?\}"
+    rb"|\{\{\s*(?:secrets|env|vars)\.[a-zA-Z_][a-zA-Z0-9_]*\s*\}\})"
+)
+# One previously reviewed public synthetic fixture. Changing its path or binding
+# requires review again. Never exempt a whole directory or a token prefix.
+REVIEWED_CI_BINDING = "7e878fc0a7ceeb5e7732bbfd8d5bac6add53ddaaf44e308a78eae59448b08382"
+
+
+def is_reference_or_empty(value: bytes, *, mapping: bool) -> bool:
+    if mapping and re.match(rb"null(?=\s*[,}]|$)", value):
+        return True
+    if not mapping and (not value or value.startswith(b"#")):
+        return True
+    if value.startswith((b'"', b"'")):
+        closing = value.find(value[:1], 1)
+        if closing < 1:
+            return False
+        rest = value[closing + 1 :]
+        value = value[1:closing]
+    else:
+        reference = REFERENCE.match(value)
+        if reference is None:
+            return False
+        value, rest = reference[0], value[reference.end() :]
+    if value and REFERENCE.fullmatch(value) is None:
+        return False
+    if mapping:
+        return not rest.strip() or rest.lstrip().startswith((b",", b"}"))
+    return not rest.strip() or bool(re.match(rb"[ \t]+#", rest))
+
+
+def sensitive_line(path: PurePosixPath, raw: bytes) -> int | None:
+    suffix = path.suffix.lower()
+    if not path.name.lower().startswith(".env") and suffix not in CONFIG_SUFFIXES:
+        return None
+    patterns: tuple[re.Pattern[bytes], ...]
+    if suffix in {".json", ".jsonc"}:
+        patterns = (JSON_ASSIGNMENT,)
+    elif suffix in {".yaml", ".yml"}:
+        patterns = (ASSIGNMENT, FLOW_ASSIGNMENT)
+    else:
+        patterns = (ASSIGNMENT,)
+    for pattern in patterns:
+        for match in pattern.finditer(raw):
+            start = match.end()
+            # Keep each lookahead bounded on long, minified documents.
+            stop = min(start + 1024, len(raw))
+            newline = raw.find(b"\n", start, stop)
+            end = newline if newline >= 0 else stop
+            value = raw[start:end].rstrip()
+            if is_reference_or_empty(value, mapping=pattern is not ASSIGNMENT):
+                continue
+            if (
+                path == PurePosixPath(".github/workflows/verify.yml")
+                and end - match.start() < 256
+                and sha256(raw[match.start() : end].strip()).hexdigest() == REVIEWED_CI_BINDING
+            ):
+                continue
+            return raw.count(b"\n", 0, match.start()) + 1
+    return None
 
 
 def private_path(path: PurePosixPath) -> bool:
@@ -89,20 +181,10 @@ def content_findings(path: PurePosixPath, raw: bytes) -> list[str]:
             ):
                 result.append(f"template requires empty assignments at line {line}")
                 break
-    checks = CHECKS
-    if path.name.lower().startswith(".env") or path.suffix.lower() in {
-        ".env",
-        ".ini",
-        ".cfg",
-        ".conf",
-        ".properties",
-        ".sh",
-        ".zsh",
-        ".bash",
-        ".toml",
-    }:
-        checks = {**CHECKS, "sensitive assignment": ASSIGNMENT}
-    for label, check in checks.items():
+    line_number = sensitive_line(path, raw)
+    if line_number is not None:
+        result.append(f"possible sensitive assignment at line {line_number}")
+    for label, check in CHECKS.items():
         match = check.search(raw)
         if match:
             line = raw.count(b"\n", 0, match.start()) + 1

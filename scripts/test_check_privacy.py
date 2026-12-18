@@ -109,6 +109,87 @@ def test_config_variable_reference_and_code_constant_do_not_trigger_generic_rule
     check(repo, 0)
 
 
+@pytest.mark.parametrize(
+    ("name", "body", "line"),
+    [
+        ("prefs.json", b'{"a":1,"nested":{"client_secret":"invented-marker"}}', 1),
+        ("prefs.json", b'{\n "password":\n "invented-marker", "password": ""\n}', 2),
+        ("prefs.json", b'{"apiKey":"invented-marker"}', 1),
+        ("prefs.json", b'{"token":"$' + b'invented-marker!"}', 1),
+        ("prefs.yml", b"# ignored\n  api-key: 'invented-marker'\n", 2),
+        ("prefs.yaml", b"credentials:\n  - token: invented-marker\n", 2),
+        ("prefs.yaml", b"private_key: |\n  invented-marker\n", 1),
+        ("prefs.yaml", b'auth: {"password": "invented-marker"}\n', 1),
+        ("prefs.yaml", b"auth: {username: local, token: invented-marker}\n", 1),
+        ("prefs.json", b'{"token": null, "clientSecret": "invented-marker"}', 1),
+        ("prefs.sh", b'export API_KEY="$VALUE"suffix\n', 1),
+        ("prefs.ini", b"[service]\r\npassword = invented-marker\r\n", 2),
+        ("prefs.toml", b'[credentials]\n"access_token" = "invented-marker"\n', 2),
+        ("prefs.conf", b"password='x'\n", 1),
+        ("prefs.sh", b'export MY_PASSWORD="\x23invented-marker"\n', 1),
+        ("prefs.properties", b"auth.clientSecret=invented-marker\n", 1),
+    ],
+)
+def test_configuration_literals_are_redacted(repo: Path, name: str, body: bytes, line: int) -> None:
+    stage(repo, name, body)
+    output = check(repo, 1)
+    assert f"sensitive assignment at line {line}" in output
+    assert name not in output and "invented-marker" not in output
+
+
+def test_configuration_references_and_public_metadata(repo: Path) -> None:
+    stage(repo, "config.json", b'{"apiKey": "", "tokenizer": "library","token": null\n}')
+    stage(
+        repo,
+        "config.yaml",
+        b"password: \x24{LOCAL_SECRET} # local\napi_key: \x24{{ secrets.TEST }}\n"
+        b"ADMIN_TOKEN: \x24{ADMIN_TOKEN:?missing value}\nALT_TOKEN: \x24{ALT_TOKEN:-}\n",
+    )
+    stage(repo, "local.conf", b"token=\nPASSWORD=  # empty\nWEBHOOK=\x24LOCAL_URL\n")
+    stage(repo, "sample.toml", b'admin_token = ""\n# token="comment"\n')
+    check(repo, 0)
+
+
+def test_reference_with_literal_fallback_requires_review(repo: Path) -> None:
+    stage(repo, "prefs.yaml", b"token: \x24{LOCAL_VALUE:-invented-marker}\n")
+    output = check(repo, 1)
+    assert "sensitive assignment" in output and "invented-marker" not in output
+
+
+def test_synthetic_prefix_does_not_exempt_a_changed_binding(repo: Path) -> None:
+    stage(repo, ".github/workflows/verify.yml", b"  AURUM_API_TOKEN: synthetic-modified-value\n")
+    output = check(repo, 1)
+    assert "sensitive assignment" in output and "synthetic-modified-value" not in output
+
+
+def test_many_empty_fields_cannot_hide_a_later_literal(repo: Path) -> None:
+    empty = b'{"token": null, "password": ""},'
+    stage(repo, "long.json", b"[" + empty * 15000 + b'{"accessToken":"invented-marker"}]')
+    output = check(repo, 1)
+    assert "sensitive assignment at line 1" in output and "invented-marker" not in output
+
+
+def test_new_private_formats_are_ignored_and_detected_when_force_added(repo: Path) -> None:
+    paths = [
+        "dev.env",
+        "frontend/dev.env",
+        "archive/secrets.json",
+        "local/credentials.json",
+        "secrets.yaml",
+        "archive/secrets.yml",
+        "archive/secrets.toml",
+        "id_dsa",
+        "local/key.ppk",
+    ]
+    ignored = subprocess.check_output(["git", "check-ignore", "--no-index", "--", *paths], cwd=repo)
+    assert set(ignored.decode().splitlines()) == set(paths)
+    for path in paths:
+        stage(repo, path, b"{}")
+    output = check(repo, 1)
+    assert output.count("private filename") == len(paths)
+    assert all(path not in output for path in paths)
+
+
 def test_missing_index_object_fails_without_exposing_name(repo: Path) -> None:
     length = len(
         subprocess.check_output(["git", "hash-object", "--stdin"], input=b"", cwd=repo).strip()

@@ -26,8 +26,19 @@ The size threshold limits this check only.
 
 The checker looks for common private filenames, key and token formats,
 credentials embedded in URLs, and sensitive assignments in configuration
-files and shell scripts. The template permits blank assignments, comments
-and empty lines. Unfamiliar token formats, split or encoded values and
+files and shell scripts. It recognizes common keys in JSON, JSONC, YAML,
+TOML, INI, environment files, properties files and shell assignments.
+The checker treats a plain environment reference differently from a
+reference containing a literal fallback. It flags the latter for review.
+The template permits blank assignments, comments and empty lines.
+
+One public synthetic setting in the existing verification workflow is
+exempt from the generic assignment rule. The exception checks the exact
+file path and the SHA-256 digest of the trimmed assignment. A different
+value or path requires review. The other credential checks still apply.
+
+The checks use text patterns. They do not execute or fully parse configuration
+files. Unfamiliar key names, complex syntax, split or encoded values and
 arbitrary personal information may escape detection. A flagged value may
 also be a placeholder. The check excludes untracked files, unstaged changes,
 previous commits and other repositories.
@@ -41,6 +52,9 @@ suspected credentials, private paths or unredacted logs into issue reports.
 The [Git ignore rules](../.gitignore) cover local settings, common private
 key names, database files and sidecars, logs and common export formats.
 Only the root environment template is exempt from the environment rules.
+The patterns also exclude files such as `dev.env`, `credentials.json`,
+`secrets.json`, `secrets.yaml`, `secrets.yml` and `secrets.toml`. Other
+JSON or YAML files may still contain private information.
 [Git ignores apply to untracked files](https://git-scm.com/docs/gitignore).
 Already tracked or explicitly force-added files can still enter the index.
 

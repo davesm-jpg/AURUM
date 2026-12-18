@@ -17,10 +17,17 @@
 **/.env
 **/.env.*
 **/.envrc
+**/*.env
 **/.netrc
 **/.npmrc
 **/.pypirc
 **/secrets
+**/secrets.json
+**/secrets.yaml
+**/secrets.yml
+**/secrets.toml
+**/credentials.json
+**/*.ppk
 **/*.pem
 **/*.key
 **/*.p8
@@ -29,6 +36,7 @@
 **/*.jks
 **/*.keystore
 **/id_rsa
+**/id_dsa
 **/id_ecdsa
 **/id_ed25519
 **/*.csv
