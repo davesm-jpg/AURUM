@@ -1,5 +1,13 @@
 # AURUM validation
 
+## Repository privacy — 2026-12-18
+
+- Verified 54 unique roadmap tasks. The table contains 50 DONE, three BLOCKED and one IN_PROGRESS. No roadmap status changed.
+- In an isolated Git repository with case-sensitive matching and user excludes disabled, `git check-ignore` excluded 109 private test paths and retained nine public paths. No existing tracked path matched the new Git ignore rules. Static comparison found the 38 shared recursive patterns in the Docker ignore file. Docker behavior was not runtime-tested.
+- The root environment example contained 14 empty assignments. A separate local check of the 1,087 unique file objects reachable from `d87cc88` found no matches for eight selected credential patterns. It inspected file content without printing matches. This limited check cannot rule out every kind of secret.
+- `.venv/bin/pytest -q scripts/test_check_privacy.py` passed 23 tests in disposable repositories. Scenarios include staged versus working contents, ignored files added by force, unusual filenames, missing objects, conflicts, binary and large files, template checks and redaction. Ruff check, Ruff format check and mypy passed on the two scripts.
+- No application tests, deployments or remote services were run for this checkpoint. The 403-test result below belongs to the November calendar change. A later uncommitted CSV experiment recorded 60 passes and one failure in a focused run. Its changes remain separate and unverified.
+
 ## Official Fed monthly calendar — 2026-11-12
 
 - Full Python suite: 403 passed. Ruff check/format and mypy (107 files) passed. Forty-one new synthetic cases cover release columns versus description dates, New York month selection, midnight/noon, US/European DST divergence, malformed layouts/times, resource bounds, immutable receipts, preview/backup audit, durable month rotation, failed requests and backward clocks. A request spanning the local month boundary retains its requested source month.

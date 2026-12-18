@@ -5,6 +5,12 @@ AURUM is a paper-only research project for COMEX Micro Gold futures. This checkp
 Start with the [Databento and Telegram setup guide](docs/SETUP.md) for the exact
 inputs needed from you, a small historical export and read-only bot inspection.
 
+## Protect private files
+
+Run `python3 scripts/check_privacy.py` from the repository root to review
+the current Git index locally. See [the privacy check](docs/PRIVACY.md)
+for its scope and limits. Keep credentials and private exports out of Git.
+
 ## Install
 
 For the local container service workflow, see [operations](docs/OPERATIONS.md).

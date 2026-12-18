@@ -1,5 +1,11 @@
 # AURUM changelog
 
+## 2026-12-18 — Repository privacy
+
+- Expanded Git and Docker exclusions for nested local settings, common key files, database sidecars, logs and private exports.
+- Added a manual Git index check that reports entry numbers and categories while withholding paths and matched values. It reads staged files locally and makes no changes.
+- Corrected the November checkpoint record to distinguish the published calendar change from later uncommitted CSV work.
+
 ## 2026-11-12 — Official Fed calendar source
 
 - Added bounded timed-FOMC parsing, preserved public receipts and durable current-month polling through the existing archive.

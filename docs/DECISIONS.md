@@ -404,3 +404,12 @@
 - Consequences — Description date ranges, TBA times, changed layouts and ambiguous DST times cannot produce fabricated releases. Receipts are not historical publication proof. No cancellation or revision is inferred without a stable source UID. Coverage and monitor adoption remain reviewed; other economic risk remains unknown. Existing ICS aliases, IDs and schema remain compatible.
 - Sources — [Monthly calendar example](https://www.federalreserve.gov/newsevents/2026-december.htm), [EST header](https://www.federalreserve.gov/newsevents/pressreleases/monetary20260128a.htm), [EDT header](https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm).
 - Files — `fed_calendar.py`, economic archive/polling, CLI, capture picker and synthetic tests.
+
+## ADR-044 — Check staged files without exposing findings
+
+- Date — 2026-12-18.
+- Context — Ignore patterns alone cannot protect tracked or force-added files. A working copy can differ from what a commit will contain.
+- Alternatives — Scan the working tree, install a mandatory hook, or read the index on demand.
+- Decision — Use local Git object reads with lazy fetching and replacement objects disabled. Check private filenames, common credential formats and the blank template. Refer to index positions in diagnostics to keep private filenames out of logs. Add separate recursive Docker exclusions.
+- Consequences — The check has no network or application dependency. It requires a Git version supporting the selected flags. The check is manual and heuristic. Files over 2 MiB and non-regular, conflicted or binary entries need review. The limit applies only to the checker.
+- Files — `.gitignore`, `.dockerignore`, `scripts/check_privacy.py`, `scripts/test_check_privacy.py`, `docs/PRIVACY.md`.
