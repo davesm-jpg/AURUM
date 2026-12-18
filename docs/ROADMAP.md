@@ -2,6 +2,14 @@
 
 Statuses are TODO, IN_PROGRESS, BLOCKED and DONE. P0 is foundational, P1 is core product work and P2 is later expansion. Future module names are provisional.
 
+Run `python3 scripts/roadmap_status.py` from the repository root for the current
+percentage and open task IDs. Each task counts once, including blocked tasks
+in the denominator. The percentage measures task completion only. It does
+not measure readiness or performance. The command reads the table below and
+leaves the files untouched. Use `--check-handoff` to check the progress line in
+[Project Status](HANDOFF.md#project-status). Keep one task per line with all
+eight fields filled in and escape literal pipes as `\|`.
+
 | ID | Description | Priority | Dependencies | Status | Acceptance | Relevant files | Verification |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | D01 | Bootstrap and 1m MGC CSV-to-replay slice | P0 | None | DONE | A dated, unadjusted MGC dataset can be validated, stored with immutable provenance and replayed chronologically against supplied open windows. Gaps block replay. | `AGENTS.md`, `docs/`, `src/aurum/`, `tests/test_data_pipeline.py` | 25 automated cases on synthetic fixtures, Ruff, mypy and pip check passed |

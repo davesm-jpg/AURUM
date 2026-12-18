@@ -1,5 +1,10 @@
 # AURUM changelog
 
+## 2026-12-18 — Roadmap reporting
+
+- Added a read-only command that calculates completion from the roadmap and lists unfinished tasks by status.
+- Added a handoff check that catches stale percentages, counts and open task IDs. The check rejects ambiguous task tables. No roadmap status changed.
+
 ## 2026-12-18 — Repository privacy
 
 - Expanded Git and Docker exclusions for nested local settings, common key files, database sidecars, logs and private exports.

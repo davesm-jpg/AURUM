@@ -4,7 +4,8 @@
 
 - Updated 2026-12-18 on `codex/verified-research-platform`. The current checkpoint covers local repository privacy and project records.
 - Last locally verified change is `bb8be12`. The recorded upstream reference at the start of this checkpoint was `d87cc88`. The privacy and handoff commits are local. No remote refresh or deployment was performed in December.
-- The roadmap contains **50 of 54 tasks DONE (92.6%)**, three BLOCKED and one IN_PROGRESS. Those counts describe the task table. Production validation and empirical performance remain unverified.
+- Roadmap progress — **92.6% complete (50/54 DONE)**. 3 blocked (B02, D04, L02), 1 in progress (O01), 0 to do.
+- Those counts describe the task table. Production validation and empirical performance remain unverified.
 
 ## Current Objective
 

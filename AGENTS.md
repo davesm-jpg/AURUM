@@ -12,6 +12,8 @@ Current user instructions take precedence, followed by the specification, source
 
 Progress feedback must include the roadmap-based total project completion percentage, calculated as DONE tasks divided by all roadmap tasks, plus the DONE count and total count. Mention blocked tasks separately so the percentage is not mistaken for production readiness.
 
+Use `python3 scripts/roadmap_status.py` for current counts. Its output is the progress line in the handoff's Project Status section. After changing the roadmap or handoff, `python3 scripts/roadmap_status.py --check-handoff` checks that line against the task table.
+
 ## Implement and verify
 
 - Use focused, independently verifiable slices in the Python modular monolith. Keep critical algorithms deterministic and testable offline. Reuse the same detection path for replay and future monitoring.

@@ -1,5 +1,11 @@
 # AURUM validation
 
+## Roadmap reporting — 2026-12-18
+
+- `.venv/bin/pytest -q scripts/test_roadmap_status.py` passed 13 tests against isolated Markdown documents. Cases include identical percentages with different blocked IDs, misleading status words outside the status column, duplicate tasks, missing fields, malformed and empty tables, and misplaced or duplicate progress lines.
+- Ruff and mypy passed for the two reporting scripts. An independent count found 54 unique IDs, 50 DONE, three BLOCKED and one IN_PROGRESS. The percentage rounds to 92.6%.
+- This check compares the Project Status line with the task table. It cannot establish whether the recorded task decisions or historical test results are correct.
+
 ## Repository privacy — 2026-12-18
 
 - Verified 54 unique roadmap tasks. The table contains 50 DONE, three BLOCKED and one IN_PROGRESS. No roadmap status changed.
