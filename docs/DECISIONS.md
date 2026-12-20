@@ -424,3 +424,11 @@ plugins. A previously reviewed synthetic setting in the public verification
 workflow is identified by its exact path and trimmed assignment digest.
 This keeps the exception narrow. A changed value must be reviewed again.
 Common credential formats are still checked everywhere within the size bound.
+
+## ADR-045 — Decode CSV rows incrementally
+
+- Date — 2026-12-20.
+- Context — The importer already retains source bytes and normalized rows for validation and atomic persistence. Eager UTF-8 decoding created another full-size representation. The synthetic benchmark isolated the allocation cost.
+- Alternatives — Keep eager decoding, decode incrementally over the existing bytes, or redesign persistence to spool source and row data.
+- Decision — Use the standard text wrapper and strict CSV reader over the preserved bytes. Keep BOM handling, physical line numbers, source identity and persistence semantics. CSV and encoding errors on the same malformed input may surface in a different order because decoding is incremental.
+- Consequences — The 150,000-row synthetic input produced identical candles and dataset identity with 40.6% lower peak preparation allocations. Source bytes and normalized rows remain buffered. See [measurements](PERFORMANCE.md#csv-import-preparation).

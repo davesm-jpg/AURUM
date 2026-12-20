@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from hashlib import sha256
 from importlib.metadata import version
-from io import StringIO
+from io import BytesIO, TextIOWrapper
 from itertools import groupby
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -257,11 +257,14 @@ def _prepared_history(
 
 
 def csv_rows(raw: bytes, columns: tuple[str, ...] = COLUMNS) -> Iterator[tuple[int, list[str]]]:
-    reader = csv.reader(StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
-    if tuple(next(reader, ())) != columns:
-        raise ValueError(f"CSV header must be {','.join(columns)}")
-    for row in reader:
-        yield reader.line_num, row
+    # Decode bounded chunks while retaining the original source bytes for provenance.
+    # Import preparation still consumes and validates every row before storage.
+    with TextIOWrapper(BytesIO(raw), encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        if tuple(next(reader, ())) != columns:
+            raise ValueError(f"CSV header must be {','.join(columns)}")
+        for row in reader:
+            yield reader.line_num, row
 
 
 def _parse_trade_prints(

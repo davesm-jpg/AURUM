@@ -72,3 +72,46 @@ result hashing. Both runs returned 2,775 elevated assessments and SHA-256
 The index narrows the scan by release time and checks publication and
 retirement within that slice. Actual times only replace the scheduled time
 once known. The output preserves the snapshot's original event order.
+
+## CSV import preparation
+
+On 2026-12-20, the same invented fixture was run against the eager decoder at
+`8824032` and the incremental decoder, using Python 3.12.7 on macOS arm64.
+The fixture has 250 sessions of 600 minutes, with 150,000 rows and 10,468,652
+source bytes. Both runs used the same benchmark script, interpreter and
+dependency environment. The process printed the resolved importer path
+for each run to confirm the source checkout.
+
+```sh
+.venv/bin/python benchmarks/synthetic_import.py --sessions 250 --minutes 600 --repetitions 3
+```
+
+Compare against the committed baseline by extracting `git archive 8824032 src`
+into a temporary directory and running the same command with `PYTHONPATH`
+set to that directory's `src`. Verify that `aurum.market_data.__file__` points
+to the intended source before each run.
+
+| Operation | Baseline median time | Incremental median time | Baseline peak Python allocation | Incremental peak Python allocation |
+| --- | ---: | ---: | ---: | ---: |
+| Decode and consume CSV rows | 87.5 ms | 93.7 ms | 52,344,149 bytes | 43,723 bytes |
+| Prepare normalized dataset | 1,014 ms | 958 ms | 97,207,643 bytes | 57,727,664 bytes |
+
+Time and memory are medians of separate groups of three calls after a warmup.
+Timing runs without tracing. Memory uses `tracemalloc` to count Python
+allocations made during each call. The decode input is already resident when
+that phase begins. Dataset preparation includes reading the source and
+normalizing rows. Fixture generation, result hashing and SQLite persistence
+are outside the measurement. Process RSS and native allocations were not
+measured. The main observed gain is 40.6% lower peak Python allocations for
+preparation. Timing differences on this machine are descriptive.
+
+Row count and raw byte length matched. Both runs verified preservation of the
+input, and these fields matched across versions:
+
+- Raw SHA-256 `63733cc440160ee933ece7382a584153952f8caebf19626e4030632324f14393`
+- Dataset ID `72dbef4638b91ee92bc0afb5e88db8755bd8fecc693768fb77eb394c178c5b24`
+- Normalized candle SHA-256 `a8c956d88e5b7e8dacfbb409a3aa2ef254c3716bc30d8015530a452c755b171c`
+
+Preparation still holds raw bytes and normalized rows in memory. Choose
+bounded export windows until representative authorized inputs justify
+broader changes to storage or validation.

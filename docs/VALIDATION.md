@@ -1,5 +1,27 @@
 # AURUM validation
 
+## O01 optimization checkpoint — 2026-12-20
+
+- The original focused CSV run reproduced one failure. Blank padding in the fixture caused row validation to stop before the trailing bad byte. The revised fixture verifies that 360 preceding rows form a valid dataset, appends an invalid byte and confirms that the import raises a decoding error before creating a database. The focused run passed 61 tests.
+- `.venv/bin/pytest -q tests scripts/test_check_privacy.py scripts/test_roadmap_status.py` passed 469 tests. Ruff lint and format, mypy for the configured source set and the four standalone maintenance scripts, and `python -m pip check` passed in the project virtual environment.
+- The [CSV benchmark](PERFORMANCE.md#csv-import-preparation) shows a 40.6% reduction in peak traced preparation allocations, with matching source checksums, dataset IDs and exact normalized candle digests. Both runs completed 150,000 synthetic rows. Decode timing alone was slightly slower. These timings describe one machine.
+
+### Optional machine learning assessment
+
+Retain the deterministic baseline. D04 and B02 have yet to establish
+reconciled historical inputs and a historical baseline for the strategy.
+Synthetic fixtures can check feature availability and validation mechanics.
+They cannot supply evidence of an advantage on MGC. No model was trained
+and no ML performance result is recorded.
+
+Reopen the model decision when the authorized history supports chronological
+development, validation and a reserved final holdout. Compare any proposed
+model and deterministic baseline on the same eligible decisions, timestamps,
+fill assumptions and costs. Freeze the model and selection rules before the
+final holdout. Report the sample, net expectancy and its uncertainty,
+calibration if the model emits probabilities, drawdown and period stability.
+The existing staged validation and embargo rules govern that evaluation.
+
 ## Roadmap reporting — 2026-12-18
 
 - `.venv/bin/pytest -q scripts/test_roadmap_status.py` passed 13 tests against isolated Markdown documents. Cases include identical percentages with different blocked IDs, misleading status words outside the status column, duplicate tasks, missing fields, malformed and empty tables, and misplaced or duplicate progress lines.

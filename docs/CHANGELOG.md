@@ -1,5 +1,10 @@
 # AURUM changelog
 
+## 2026-12-20 — CSV import memory
+
+- Replaced eager CSV text decoding with incremental decoding over the preserved source bytes. Added boundary tests for quoting, line endings, BOM handling and invalid UTF-8, including late failure before storage.
+- The 150,000-row synthetic benchmark matched source checksum, dataset ID and normalized candle digest. Peak traced preparation allocations fell from 97.2 MB to 57.7 MB.
+
 ## 2026-12-18 — Roadmap reporting
 
 - Added a read-only command that calculates completion from the roadmap and lists unfinished tasks by status.
