@@ -4,7 +4,7 @@
 
 - Updated 2026-12-20 on `codex/verified-research-platform`. The current milestone is verified offline optimization. The last locally verified application commit is `1e321a5`.
 - Roadmap progress — **94.4% complete (51/54 DONE)**. 3 blocked (B02, D04, L02), 0 in progress, 0 to do.
-- The branch tracks `origin/codex/verified-research-platform` in the user's GitHub repository. The recorded upstream before this checkpoint was `d87cc88`. Hosted checks for this checkpoint are pending.
+- The branch tracks `origin/codex/verified-research-platform` in the user's GitHub repository. Published checkpoint `bb42d82` passed Python, frontend and container jobs in [hosted run 50638861885](https://github.com/davesm-jpg/AURUM/actions/runs/50638861885).
 - Empirical strategy performance and production operation remain unverified.
 
 ## Current Objective
@@ -18,7 +18,7 @@
 - `benchmarks/synthetic_import.py` verifies source preservation, completeness and stable output. The same 150,000-row fixture was compared with `8824032`. Peak Python allocations during preparation were 97,207,643 and 57,727,664 bytes, down 40.6%. Decode-only peaks were 52,344,149 and 43,723 bytes. Source SHA-256, dataset ID and candle digest matched. Times and scope are recorded in `PERFORMANCE.md`.
 - The failing regression used blank lines ahead of the invalid byte. The fixed fixture confirms the full 360-row prefix parses inside its open window, then adds a bad byte and verifies that the database is never created.
 - `72c83ba` extends the local privacy check to structured configurations. `6dd5b4f` adds the roadmap and handoff consistency check. Both are covered by the current maintenance suite.
-- Published calendar commit `d87cc88` captured and previewed official timed Fed releases with partial coverage. See ADR-043 and `VALIDATION.md` for receipt and replay limits. The last previously confirmed hosted success was `88cfc38`, run 43176440170.
+- Published calendar commit `d87cc88` captured and previewed official timed Fed releases with partial coverage. See ADR-043 and `VALIDATION.md` for receipt and replay limits.
 
 ## Work In Progress
 

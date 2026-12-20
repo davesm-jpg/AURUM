@@ -5,6 +5,7 @@
 - The original focused CSV run reproduced one failure. Blank padding in the fixture caused row validation to stop before the trailing bad byte. The revised fixture verifies that 360 preceding rows form a valid dataset, appends an invalid byte and confirms that the import raises a decoding error before creating a database. The focused run passed 61 tests.
 - `.venv/bin/pytest -q tests scripts/test_check_privacy.py scripts/test_roadmap_status.py` passed 469 tests. Ruff lint and format, mypy for the configured source set and the four standalone maintenance scripts, and `python -m pip check` passed in the project virtual environment.
 - The [CSV benchmark](PERFORMANCE.md#csv-import-preparation) shows a 40.6% reduction in peak traced preparation allocations, with matching source checksums, dataset IDs and exact normalized candle digests. Both runs completed 150,000 synthetic rows. Decode timing alone was slightly slower. These timings describe one machine.
+- The published checkpoint `bb42d82` passed Python, frontend and container jobs in [hosted run 50638861885](https://github.com/davesm-jpg/AURUM/actions/runs/50638861885).
 
 ### Optional machine learning assessment
 
